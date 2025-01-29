@@ -30,5 +30,27 @@ void copy_file(const char *src, const char *dest) {
   }
 
   //open destination file
+  dest_fd = open (dest, O_WRONLY | O_CREAT, 0644); // open file for write only, create if it does not exist, set permissions to 0644, rw-r--r--
+  if (dest_fd < 0) { // Check if file opened successfully
+    perror("Error opening destination file"); // Print Error Message
+    close(src_fd); // Close Source File
+    exit(EXIT_FAILURE); // Exit with Failure
+  }
+
+  while ((bytes_read = read(src_fd, buffer, BUFFER_SIZE)) > 0) { // while there are bytes to read from source file 
+    bytes_written = write(dest_fd, buffer, (ssize_t) bytes_read); // write bytes read to destination file
+    if (bytes_written != bytes_read) { // if bytes read and written are not equal
+      perror("Error writing to destination file"); // Print Error Message
+      close(src_fd); // Close Source File
+      close(dest_fd); // Close Destination File
+      exit(EXIT_FAILURE); // Exit with Failure
+    }
+  }
+  //close files
+  close(src_fd); // Close Source File
+  close(dest_fd); // Close Destination File
+}
+
+int main(int argc, char *argv[]) { // Main Function
   
 }
