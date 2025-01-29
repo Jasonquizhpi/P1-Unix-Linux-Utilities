@@ -52,5 +52,33 @@ void copy_file(const char *src, const char *dest) {
 }
 
 int main(int argc, char *argv[]) { // Main Function
-  
+    if (argc < 3) { // Check if there are less than 3 arguments
+        fprintf(stderr, "Usage: %s <source> <destination>\n", argv[0]); // Print Usage Message
+        exit(EXIT_FAILURE); // Exit with Failure
+    }
+
+    // Case 1: Copy one file to another file
+    if (argc == 3 && !is_directory(argv[2])) { // Check if there are 3 arguments and destination is not a directory
+        copy_file(argv[1], argv[2]); // Copy File to Destination File 
+    }
+    // Case 2: Copy one file to a directory
+    else if (argc == 3 && is_directory(argv[2])) { // Check if there are 3 arguments and destination is a directory
+        char dest_path[BUFFER_SIZE];
+        snprintf(dest_path, BUFFER_SIZE, "%s/%s", argv[2], argv[1]);
+        copy_file(argv[1], dest_path);
+    }
+    // Case 3: Copy multiple files to a directory
+    else if (argc > 3 && is_directory(argv[argc - 1])) { // Check if there are more than 3 arguments and destination is a directory
+        for (int i = 1; i < argc - 1; i++) { // Loop through all files
+            char dest_path[BUFFER_SIZE]; // Destination Path Buffer
+            snprintf(dest_path, BUFFER_SIZE, "%s/%s", argv[argc - 1], argv[i]); // Create Destination Path
+            copy_file(argv[i], dest_path); // Copy File to Destination Path
+        }
+    }
+    else { // Invalid Arguments
+        fprintf(stderr, "Invalid arguments\n"); 
+        exit(EXIT_FAILURE);
+    }
+
+    return 0; 
 }
